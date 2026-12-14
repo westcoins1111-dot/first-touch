@@ -1,16 +1,155 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#112f32"><meta name="description" content="Replay both sides of a Solana paper trade against CoinGecko pool candles."><title>First Touch · Solana market replay</title><link rel="stylesheet" href="./style.css"></head>
-<body><header><div class="shell bar"><a href="./" class="brand"><b aria-hidden="true">Ⅲ</b> First Touch</a><span>Westcoins Research</span></div></header>
-<main class="shell"><section class="intro"><div><p class="eyebrow">Solana market replay</p><h1>Which price hit first?</h1><p>A candle can cross your stop and your target. Replay the minute bars to find out which outcome the data supports.</p></div><span class="paper">Paper trading</span></section>
-<div id="message" role="status"></div>
-<section class="bench"><div class="plotcard"><div class="cardhead"><div><p class="eyebrow" id="marketName">Pool replay</p><h2 id="stamp">Loading pool candles…</h2></div><span class="marker" id="mode">15-minute view</span></div>
-<canvas id="chart" role="img" aria-label="Selected pool candle with profit target and stop thresholds"></canvas>
-<div class="legend"><span class="target">Profit target</span><span class="stop">Stop</span><span class="entry">Entry at open</span><a href="https://www.coingecko.com/en/api">CoinGecko</a></div>
-<div class="actionrow"><button id="reveal" disabled>Reveal minute bars →</button><button class="quiet" id="example" disabled>Try an unresolved case</button></div></div>
-<aside><p class="eyebrow">Paper order</p><h2>Set the bracket</h2><label>Solana pool<select id="pool"><option value="sol">SOL / USDC · Orca</option><option value="bonk">BONK / SOL · Orca</option></select></label><label>15-minute window · UTC<select id="window"></select></label>
-<div class="twocol"><label>Stop · bps<input id="stop" type="number" min="1" max="5000" step="1" value="8"></label><label>Target · bps<input id="target" type="number" min="1" max="5000" step="1" value="8"></label></div><label>Assumed cost per side · bps<input id="fee" type="number" min="0" max="500" step="1" value="2"></label><small>1 basis point (bp) = 0.01%. Entry and exit each incur the selected cost.</small></aside></section>
-<section class="verdict" aria-live="polite"><div><p class="eyebrow">Paper outcome</p><h2 id="decision">Waiting for evidence</h2><p id="reason"></p></div><div class="metric"><small>Modeled net return</small><strong id="returns">—</strong></div></section>
-<section class="evidence"><div class="cardhead"><div><p class="eyebrow">Backtest sensitivity</p><h2>How many “wins” depend on an assumption?</h2></div></div><p id="batch"></p><div class="ranges" id="ranges"></div><p class="fine">One long paper bracket opens per active 15-minute candle and expires at its end. The range counts target-first outcomes among windows touching either barrier. It excludes no-touch windows. Examples are selected for teaching.</p></section>
-<section class="sources"><div><p class="eyebrow">Source record</p><h2 id="sourceTitle">Pool evidence</h2><p id="sourceText"></p><div id="links"></div></div><div class="sourcebuttons"><button class="quiet" id="refresh">Fetch latest 12 hours</button><button class="quiet" id="export">Export replay JSON</button></div></section>
-<details class="tape"><summary>Inspect the minute candles</summary><div id="table"></div></details>
-<footer>Market data by <a href="https://www.coingecko.com/en/api">CoinGecko</a> via <a href="https://www.geckoterminal.com/">GeckoTerminal</a>. Threshold fills are illustrative. Pool depth, price impact, latency and network fees are outside this model.</footer>
-</main><script type="module" src="./app.mjs"></script></body></html>
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#112f32" />
+    <meta
+      name="description"
+      content="Replay both sides of a Solana paper trade against CoinGecko pool candles."
+    />
+    <title>First Touch · Solana market replay</title>
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <header>
+      <div class="shell bar">
+        <a href="./" class="brand"><b aria-hidden="true">Ⅲ</b> First Touch</a
+        ><span>Westcoins Research</span>
+      </div>
+    </header>
+    <main class="shell">
+      <section class="intro">
+        <div>
+          <p class="eyebrow">Solana market replay</p>
+          <h1>Which price hit first?</h1>
+          <p>
+            A candle can cross your stop and your target. Replay the minute bars
+            to find out which outcome the data supports.
+          </p>
+        </div>
+        <span class="paper">Paper trading</span>
+      </section>
+      <div id="message" role="status"></div>
+      <section class="bench">
+        <div class="plotcard">
+          <div class="cardhead">
+            <div>
+              <p class="eyebrow" id="marketName">Pool replay</p>
+              <h2 id="stamp">Loading pool candles…</h2>
+            </div>
+            <span class="marker" id="mode">15-minute view</span>
+          </div>
+          <canvas
+            id="chart"
+            role="img"
+            aria-label="Selected pool candle with profit target and stop thresholds"
+          ></canvas>
+          <div class="legend">
+            <span class="target">Profit target</span
+            ><span class="stop">Stop</span
+            ><span class="entry">Entry at open</span
+            ><a href="https://www.coingecko.com/en/api">CoinGecko</a>
+          </div>
+          <div class="actionrow">
+            <button id="reveal" disabled>Reveal minute bars →</button
+            ><button class="quiet" id="example" disabled>
+              Try an unresolved case
+            </button>
+          </div>
+        </div>
+        <aside>
+          <p class="eyebrow">Paper order</p>
+          <h2>Set the bracket</h2>
+          <label
+            >Solana pool<select id="pool">
+              <option value="sol">SOL / USDC · Orca</option>
+              <option value="bonk">BONK / SOL · Orca</option>
+            </select></label
+          ><label>15-minute window · UTC<select id="window"></select></label>
+          <div class="twocol">
+            <label
+              >Stop · bps<input
+                id="stop"
+                type="number"
+                min="1"
+                max="5000"
+                step="1"
+                value="8" /></label
+            ><label
+              >Target · bps<input
+                id="target"
+                type="number"
+                min="1"
+                max="5000"
+                step="1"
+                value="8"
+            /></label>
+          </div>
+          <label
+            >Assumed cost per side · bps<input
+              id="fee"
+              type="number"
+              min="0"
+              max="500"
+              step="1"
+              value="2" /></label
+          ><small
+            >1 basis point (bp) = 0.01%. Entry and exit each incur the selected
+            cost.</small
+          >
+        </aside>
+      </section>
+      <section class="verdict" aria-live="polite">
+        <div>
+          <p class="eyebrow">Paper outcome</p>
+          <h2 id="decision">Waiting for evidence</h2>
+          <p id="reason"></p>
+        </div>
+        <div class="metric">
+          <small>Modeled net return</small><strong id="returns">—</strong>
+        </div>
+      </section>
+      <section class="evidence">
+        <div class="cardhead">
+          <div>
+            <p class="eyebrow">Backtest sensitivity</p>
+            <h2>How many “wins” depend on an assumption?</h2>
+          </div>
+        </div>
+        <p id="batch"></p>
+        <div class="ranges" id="ranges"></div>
+        <p class="fine">
+          One long paper bracket opens per active 15-minute candle and expires
+          at its end. The range counts target-first outcomes among windows
+          touching either barrier. It excludes no-touch windows. Examples are
+          selected for teaching.
+        </p>
+      </section>
+      <section class="sources">
+        <div>
+          <p class="eyebrow">Source record</p>
+          <h2 id="sourceTitle">Pool evidence</h2>
+          <p id="sourceText"></p>
+          <div id="links"></div>
+        </div>
+        <div class="sourcebuttons">
+          <button class="quiet" id="refresh">Fetch latest 12 hours</button
+          ><button class="quiet" id="export">Export replay JSON</button>
+        </div>
+      </section>
+      <details class="tape">
+        <summary>Inspect the minute candles</summary>
+        <div id="table"></div>
+      </details>
+      <footer>
+        Market data by
+        <a href="https://www.coingecko.com/en/api">CoinGecko</a> via
+        <a href="https://www.geckoterminal.com/">GeckoTerminal</a>. Threshold
+        fills are illustrative. Pool depth, price impact, latency and network
+        fees are outside this model.
+      </footer>
+    </main>
+    <script type="module" src="./app.mjs"></script>
+  </body>
+</html>
