@@ -1,5 +1,5 @@
 import { fetchMarket } from './market.mjs'
-import { replay, paperReturn, validBar } from './replay.mjs'
+import { replay, paperReturn, validBar, exitCounts } from './replay.mjs'
 import { drawChart } from './chart.mjs'
 const el = (id) => document.getElementById(id)
 const clock = (t) => new Date(t * 1000).toISOString().slice(11, 16)
@@ -56,7 +56,7 @@ function assess() {
     run: replay(parent, data.minutes, stop, target),
   }))
 }
-function ranges() {
+function ranges(fee) {
   const touched = outcomes.filter((x) => x.run.coarse !== 'neither')
   const both = touched.filter((x) => x.run.coarse === 'both').length
   const box = el('ranges')
@@ -67,26 +67,30 @@ function ranges() {
     outcomes.length +
     ' windows crossed both barriers. ' +
     touched.length +
-    ' touched at least one.'
+    ' touched at least one. ' + (outcomes.length - touched.length) + ' expired without an exit.'
   for (const [title, fine] of [
     ['15-minute evidence', false],
     ['With minute evidence', true],
   ]) {
-    const all = touched.map((x) => (fine ? x.run.order : x.run.coarse))
-    const wins = all.filter((x) => x === 'target').length
-    const unknown = all.filter((x) => x === 'unresolved' || x === 'both').length
-    const d = document.createElement('div'),
-      b = document.createElement('b'),
-      s = document.createElement('span')
-    b.textContent = all.length
-      ? ((100 * wins) / all.length).toFixed(1) +
-        '–' +
-        ((100 * (wins + unknown)) / all.length).toFixed(1) +
-        '%'
-      : 'No touches'
-    s.textContent = title + ' · ' + unknown + ' uncertain'
-    d.append(b, s)
-    box.append(d)
+    const counts = exitCounts(outcomes, fine ? 'order' : 'coarse', fee)
+    const panel = document.createElement('div')
+    const heading = document.createElement('strong')
+    heading.textContent = title
+    panel.append(heading)
+    for (const [label, [low, high]] of [
+      ['Target hit first', counts.target], ['Profitable after costs', counts.profitable],
+    ]) {
+      const line = document.createElement('p')
+      const metric = document.createElement('b')
+      const range = (a, b) => a === b ? String(a) : a + '–' + b
+      metric.textContent = counts.touched
+        ? range((100 * low / counts.touched).toFixed(1), (100 * high / counts.touched).toFixed(1)) +
+          '% · ' + range(low, high) + ' of ' + counts.touched
+        : 'No exits'
+      line.append(label, metric)
+      panel.append(line)
+    }
+    box.append(panel)
   }
 }
 function render() {
@@ -143,7 +147,7 @@ function render() {
   if (shown && r.first !== null && effect !== 'unresolved')
     reason =
       'The ' +
-      (effect === 'target' ? 'profit target' : 'stop') +
+      (effect === 'target' ? 'target' : 'stop') +
       ' was the first barrier touched in the ' +
       clock(r.first) +
       ' UTC minute.'
@@ -214,7 +218,7 @@ function render() {
     a.rel = 'noopener'
     links.append(a)
   }
-  ranges()
+  ranges(fee)
 }
 async function load(fresh = false) {
   const id = ++rev,
@@ -317,6 +321,10 @@ el('export').onclick = () => {
       fill: 'Illustrative threshold fills without market impact or latency',
     },
     candle: parent,
+    batch: {
+      fifteenMinute: exitCounts(outcomes, 'coarse', feeBps),
+      minuteEvidence: exitCounts(outcomes, 'order', feeBps),
+    },
     ...run,
     netReturnPercent: {
       stop: paperReturn(parent[1], run.bracket.stop, feeBps),

@@ -104,3 +104,22 @@ export function paperReturn(entry, exit, feeBps) {
   const fee = feeBps / 10000
   return (((exit / entry) * (1 - fee)) / (1 + fee) - 1) * 100
 }
+
+export function exitCounts(outcomes, resolution, feeBps) {
+  const target = [0, 0], profitable = [0, 0]
+  let touched = 0, uncertain = 0
+  for (const { parent, run } of outcomes) {
+    const order = run[resolution]
+    if (order === 'neither') continue
+    touched++
+    const ambiguous = order === 'both' || order === 'unresolved'
+    if (ambiguous) uncertain++
+    if (order === 'target') target[0]++
+    if (order === 'target' || ambiguous) target[1]++
+    const exits = ambiguous ? ['stop', 'target'] : [order]
+    const gains = exits.map(side => paperReturn(parent[1], run.bracket[side], feeBps) > 1e-12)
+    if (gains.every(Boolean)) profitable[0]++
+    if (gains.some(Boolean)) profitable[1]++
+  }
+  return { touched, expired: outcomes.length - touched, uncertain, target, profitable }
+}

@@ -9,11 +9,12 @@
 1. Open the app with the saved SOL / USDC pool and the default 8 bp stop and target. The 19:15 UTC candle on December 13 crossed both thresholds.
 2. Select **Reveal minute bars**. The first touch occurred in the 19:18 UTC minute, on the stop side. The highlighted minute and the expandable price table show the evidence.
 3. Select **Try an unresolved case**, then reveal its minutes. Both prices occurred inside a single minute. First Touch keeps both possible threshold returns.
-4. Change the pool, window, barriers or costs. The backtest sensitivity panel compares the possible target-first rate across the whole capture at both resolutions. **Fetch latest 12 hours** reviews a fresh period. **Export replay JSON** includes the inputs, observations, outcome and source URLs.
+4. Change the pool, window, barriers or costs. Set costs to **10 bp per side** with the default 8 bp thresholds. With minute evidence the target-first rate is still 35.4–47.9%, while **0 of 48** bracket exits are profitable after costs. The panel and JSON report the counts at both resolutions. **Fetch latest 12 hours** reviews a fresh period. **Export replay JSON** includes the inputs, observations, outcome and source URLs.
 
 ![The original fifteen-minute candle](docs/candle.png)
 ![The opened minute-by-minute evidence](docs/minutes.png)
 ![A case whose ordering remains uncertain](docs/unresolved.png)
+![Target-first and profitable exit counts at 10 bp per side](docs/costs.png)
 
 ## Setup
 

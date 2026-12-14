@@ -1,8 +1,22 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
-import { replay, paperReturn } from './replay.mjs'
+import { replay, paperReturn, exitCounts } from './replay.mjs'
 const start = 1800000000
+test('target order stays fixed as costs eliminate every profitable exit', () => {
+  const saved = JSON.parse(readFileSync(new URL('./sol.json', import.meta.url)))
+  const windows = saved.quarters.map(parent => ({parent, run: replay(parent, saved.minutes, 8, 8)}))
+  for (const resolution of ['coarse', 'order']) {
+    const low = exitCounts(windows, resolution, 2)
+    const high = exitCounts(windows, resolution, 10)
+    assert.deepEqual(low.target, low.profitable)
+    assert.deepEqual(high.target, low.target)
+    assert.deepEqual(high.profitable, [0, 0])
+    assert.ok(low.target[1] > low.target[0])
+    assert.equal(high.touched + high.expired, windows.length)
+  }
+  assert.equal(exitCounts([], 'order', 2).touched, 0)
+})
 const parent = [start, 100, 103, 97, 100, 15]
 const flat = () =>
   Array.from({ length: 15 }, (_, i) => [start + i * 60, 100, 100, 100, 100, 1])
