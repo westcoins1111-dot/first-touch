@@ -1,6 +1,13 @@
 * {
   box-sizing: border-box;
 }
+#studyLead { color: #155748; text-underline-offset: 3px; }
+#study { scroll-margin-top: 16px; }
+#study > p:not(.eyebrow) { max-width: 78ch; line-height: 1.5; margin-top: 10px; }
+.study-table { width: 100%; border-collapse: collapse; margin-top: 14px; font-variant-numeric: tabular-nums; }
+.study-table th, .study-table td { padding: 8px 6px; text-align: right; border-bottom: 1px solid #c8d4cc; white-space: normal; }
+.study-table th:first-child { text-align: left; }
+.study-table a { color: #155748; }
 body {
   margin: 0;
   background: #f5f4ef;

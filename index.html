@@ -26,6 +26,7 @@
           <p>
             A candle can cross your stop and your target. Replay the minute bars
             to find out which outcome the data supports.
+            <a id="studyLead" href="#study">See the two-pool study.</a>
           </p>
         </div>
         <span class="paper">Paper trading</span>
@@ -110,6 +111,16 @@
           <small>Modeled net return</small><strong id="returns">—</strong>
         </div>
       </section>
+      <section class="evidence" id="study" aria-labelledby="studyTitle">
+        <p class="eyebrow">Recorded two-pool study</p>
+        <h2 id="studyTitle">How often can minute bars establish the order?</h2>
+        <p>Each pool contributed 48 closed 15-minute windows on December 13, 2026. The stop and target were each 8 basis points from the opening price. A window is ambiguous when it crosses both. Open a pool name to inspect its saved candles.</p>
+        <table class="study-table">
+          <thead><tr><th scope="col">Pool</th><th scope="col">Ambiguous at 15 min</th><th scope="col">Order recovered</th><th scope="col">Still unknown</th></tr></thead>
+          <tbody id="studyRows"></tbody>
+        </table>
+        <p class="fine" id="studyNote" role="status"></p>
+      </section>
       <section class="evidence">
         <div class="cardhead">
           <div>
@@ -151,5 +162,6 @@
       </footer>
     </main>
     <script type="module" src="./app.mjs"></script>
+    <script type="module" src="./study.mjs"></script>
   </body>
 </html>

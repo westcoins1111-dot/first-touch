@@ -6,6 +6,8 @@
 
 ## Reproduce a case
 
+The [two-pool study](https://westcoins1111-dot.github.io/first-touch/#study) replays all 96 recorded quarters at 8 bp on each side. Both barriers were touched in 32 SOL/USDC windows and 24 BONK/SOL windows. Minute evidence recovered the order in 26 and 20 respectively. Ten outcomes remain uncertain. On load, the study recalculates the table with the same replay engine used by the interactive chart. Changing the paper order only changes the interactive replay.
+
 1. Open the app with the saved SOL / USDC pool and the default 8 bp stop and target. The 19:15 UTC candle on December 13 crossed both thresholds.
 2. Select **Reveal minute bars**. The first touch occurred in the 19:18 UTC minute, on the stop side. The highlighted minute and the expandable price table show the evidence.
 3. Select **Try an unresolved case**, then reveal its minutes. Both prices occurred inside a single minute. First Touch keeps both possible threshold returns.
